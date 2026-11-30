@@ -1,0 +1,27 @@
+{
+  "description": "This is a Firefox extension to automate a few clicks within QBO. For example, we use this to set the class of each line item in a QBO Bill that has been imported, saving about 3 clicks and typing for each row in a QBO Bill.",
+  "manifest_version": 3,
+  "name": "Classify",
+  "version": "1.0",
+  "homepage_url": "https://github.com/Nitrodist/qbo-classify",
+  "icons": {
+    "32": "icons/classify-32.png"
+    "64": "icons/classify-32@2x.png"
+  },
+
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "nitrodist@gmail.com",
+      "data_collection_permissions": {
+        "required": ["none"]
+      }
+    }
+  },
+
+  "content_scripts": [
+    {
+      "matches": ["*://qbo.intuit.com/*"],
+      "js": ["classify.js"]
+    }
+  ]
+}
