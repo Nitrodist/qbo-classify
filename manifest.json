@@ -22,7 +22,8 @@
   "content_scripts": [
     {
       "matches": ["*://qbo.intuit.com/*"],
-      "js": ["classify.js"]
+      "js": ["classify.js"],
+      "type": "module"
     }
   ]
 }

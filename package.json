@@ -1,0 +1,13 @@
+{
+  "name": "bdpq-qbo-classify",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Firefox extension that sets the class on QuickBooks Online bill line items.",
+  "scripts": {
+    "test": "node --test test/classify.test.js"
+  },
+  "devDependencies": {
+    "jsdom": "^26.1.0"
+  }
+}

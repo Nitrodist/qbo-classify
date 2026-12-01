@@ -1,0 +1,7 @@
+node_modules/
+
+# Saved QuickBooks pages. Local test fixtures only.
+full_page.html
+full_page_clean.html
+popup_data.html
+popup_data_clean.html
