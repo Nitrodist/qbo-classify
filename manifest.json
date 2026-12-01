@@ -10,6 +10,19 @@
     "96": "icons/classify-32@3x.png"
   },
 
+  "action": {
+    "default_icon": {
+      "32": "icons/classify-32.png",
+      "64": "icons/classify-32@2x.png",
+      "96": "icons/classify-32@3x.png"
+    }
+  },
+
+  "background": {
+    "scripts": ["background.js"],
+    "type": "module"
+  },
+
   "browser_specific_settings": {
     "gecko": {
       "id": "nitrodist@gmail.com",
@@ -22,8 +35,7 @@
   "content_scripts": [
     {
       "matches": ["*://qbo.intuit.com/*"],
-      "js": ["classify.js"],
-      "type": "module"
+      "js": ["classify.js"]
     }
   ]
 }

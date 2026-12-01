@@ -1,6 +1,6 @@
 // First iteration: every filled line item is set to this class.
 // Change this name to match a span.rowTextLabel title in the class popover.
-export const DESIRED_STORE = "Pembina South 7094";
+const DESIRED_STORE = "Pembina South 7094";
 
 // QBO renders two variants of the same class combobox:
 // - lazy_klass-value-quickfill_ACCOUNT_N__textField before the widget hydrates
@@ -11,7 +11,7 @@ const CLASS_FIELD_TESTID =
 const DEFAULT_TIMEOUT_MS = 5000;
 const DEFAULT_INTERVAL_MS = 25;
 
-export function listClassFields(doc) {
+function listClassFields(doc) {
   const fields = [
     ...doc.querySelectorAll(
       '[data-testid*="klass-value-quickfill_ACCOUNT_"][data-testid$="__textField"]',
@@ -23,12 +23,12 @@ export function listClassFields(doc) {
 }
 
 // The last class combobox is the empty "add a line" row. Count the rows and skip it.
-export function classFieldsToClassify(doc) {
+function classFieldsToClassify(doc) {
   const fields = listClassFields(doc);
   return fields.slice(0, -1);
 }
 
-export function findOpenClassMenu(doc, field) {
+function findOpenClassMenu(doc, field) {
   const menuId = field.getAttribute("aria-controls");
   if (!menuId) return null;
   const menu = doc.getElementById(menuId);
@@ -37,7 +37,7 @@ export function findOpenClassMenu(doc, field) {
   return menu;
 }
 
-export function findStoreOption(menu, storeName) {
+function findStoreOption(menu, storeName) {
   for (const label of menu.querySelectorAll("span.rowTextLabel")) {
     const title = label.getAttribute("title") || "";
     const text = (label.textContent || "").replace(/\s+/g, " ").trim();
@@ -48,8 +48,8 @@ export function findStoreOption(menu, storeName) {
   return null;
 }
 
-export async function classifyLineItems(doc, options = {}) {
-  console.log("[classifier] Starting main code - classifyLineItems");
+async function classifyLineItems(doc, options = {}) {
+  console.log("[classify] Starting main code - classifyLineItems");
   const storeName = options.storeName ?? DESIRED_STORE;
   const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
   const intervalMs = options.intervalMs ?? DEFAULT_INTERVAL_MS;
@@ -170,9 +170,32 @@ function whenLineItemsReady(doc) {
   observer.observe(doc.body, { childList: true, subtree: true });
 }
 
-console.log("[classifier] Running classify.js");
+globalThis.Classify = {
+  DESIRED_STORE,
+  listClassFields,
+  classFieldsToClassify,
+  findOpenClassMenu,
+  findStoreOption,
+  classifyLineItems,
+	processPage,
+};
 
-if (extensionRuntime()) {
-  console.log("[classifier] extensionRuntime found");
-  whenLineItemsReady(document);
+console.log("[classify] Running classify.js");
+
+function processPage() {
+  console.log("[classify] processPage is running");
+	if (!extensionRuntime()) {
+		console.warn("[classify] extensionRuntime not found, warning!");
+    return false;
+	}
+
+	console.log("[classify] running the main code");
+  let doc = document;
+	if (listClassFields(doc).length === 0) {
+    console.error("[classify] no items found to process, are you on the right page?")
+    return false;
+  } 
+	classifyLineItems(doc).catch((error) => {
+		console.error("[classify]", error);
+	});
 }

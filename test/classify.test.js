@@ -3,11 +3,9 @@ import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import test from "node:test";
 import { JSDOM, VirtualConsole } from "jsdom";
-import {
-  DESIRED_STORE,
-  classifyLineItems,
-  listClassFields,
-} from "../classify.js";
+import "../classify.js";
+
+const { DESIRED_STORE, classifyLineItems, listClassFields } = globalThis.Classify;
 
 const root = path.resolve(import.meta.dirname, "..");
 const fullPagePath = path.join(root, "full_page_clean.html");
