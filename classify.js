@@ -38,9 +38,10 @@ function findOpenClassMenu(doc, field) {
 }
 
 function findStoreOption(menu, storeName) {
-  for (const label of menu.querySelectorAll("span.rowTextLabel")) {
+  for (const label of menu.querySelectorAll("[role='option']")) {
     const title = label.getAttribute("title") || "";
     const text = (label.textContent || "").replace(/\s+/g, " ").trim();
+    console.log(`[classify] title: ${title} text: ${text}`);
     if (title === storeName || text === storeName) {
       return label.closest("[role='option']") || label;
     }
@@ -56,8 +57,14 @@ async function classifyLineItems(doc, options = {}) {
   const fields = classFieldsToClassify(doc);
   const classified = [];
 
+  console.log("[classify] about to iterate through rows (from within classifyLineItems)");
+
   for (const field of fields) {
-    field.click();
+    if (false) {
+      field.click();
+    } else {
+      console.log("[classify] clicking on a row's class name entry -- skipping it, though.")
+    }
     const menu = await waitFor(
       () => findOpenClassMenu(doc, field),
       timeoutMs,
@@ -91,6 +98,8 @@ function fieldTestId(field) {
 }
 
 function clickOption(option) {
+  console.log(`[classify] option being clicked -- skipping it, though. option: ${option}`); 
+  return false;
   const view = option.ownerDocument.defaultView;
   const init = { bubbles: true, cancelable: true, view, button: 0 };
   for (const type of ["pointerdown", "mousedown", "pointerup", "mouseup", "click"]) {
@@ -101,6 +110,8 @@ function clickOption(option) {
 }
 
 async function dismissClassMenu(doc, field, timeoutMs, intervalMs) {
+  console.log(`[classify] dismissClassMenu being done -- skipping it, though`);
+  return false;
   if (!findOpenClassMenu(doc, field)) return;
   const view = doc.defaultView;
   field.dispatchEvent(
@@ -144,12 +155,6 @@ function waitFor(read, timeoutMs, intervalMs, timeoutMessage) {
   });
 }
 
-function extensionRuntime() {
-  if (typeof browser !== "undefined" && browser.runtime?.id) return browser.runtime;
-  if (typeof chrome !== "undefined" && chrome.runtime?.id) return chrome.runtime;
-  return null;
-}
-
 function whenLineItemsReady(doc) {
   let started = false;
   const tryStart = () => {
@@ -182,20 +187,39 @@ globalThis.Classify = {
 
 console.log("[classify] Running classify.js");
 
-function processPage() {
+async function processPage() {
   console.log("[classify] processPage is running");
-	if (!extensionRuntime()) {
-		console.warn("[classify] extensionRuntime not found, warning!");
-    return false;
-	}
+  const doc = document;
+  if (listClassFields(doc).length === 0) {
+    console.error("[classify] no items found to process, are you on the right page?");
+    return { ok: false, reason: "no-line-items" };
+  }
 
-	console.log("[classify] running the main code");
-  let doc = document;
-	if (listClassFields(doc).length === 0) {
-    console.error("[classify] no items found to process, are you on the right page?")
-    return false;
-  } 
-	classifyLineItems(doc).catch((error) => {
-		console.error("[classify]", error);
-	});
+  console.log("[classify] running the main code");
+  try {
+    const result = await classifyLineItems(doc);
+    console.log("[classify] finished", result);
+    return { ok: true, classified: result.classified };
+  } catch (error) {
+    console.error("[classify]", error);
+    return { ok: false, reason: String(error) };
+  }
 }
+
+// Runs in the content script, where document is the QBO tab.
+if (typeof browser !== "undefined" && browser.runtime?.onMessage) {
+  browser.runtime.onMessage.addListener((message) => {
+    if (!message || message.type !== "classify") return;
+    return processPage();
+  });
+}
+
+// test('test', async ({ page }) => {
+//   await page.getByRole('button', { name: 'BDPQ Services Ltd.' }).click();
+//   await page.locator('a').filter({ hasText: 'Chason Foods Inc.' }).click();
+//   await page.getByRole('searchbox', { name: 'Search' }).click();
+//   await page.getByRole('searchbox', { name: 'Search' }).fill('31567010');
+//   await page.getByRole('button', { name: 'Transactions, Bill 31567010,' }).click();
+//   await page.getByTestId('klass-value-quickfill_ACCOUNT_1__textField').click();
+//   await page.getByRole('option', { name: 'Albert North' }).click();
+// });
