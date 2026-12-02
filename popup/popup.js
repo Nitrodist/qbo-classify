@@ -131,6 +131,28 @@ async function restoreForm(form) {
   }
 }
 
+async function sendToSummoningTab(form) {
+  const runtime = globalThis.browser?.runtime;
+  const tabs = globalThis.browser?.tabs;
+  if (!runtime?.sendMessage || !tabs?.sendMessage) return;
+
+  const target = await runtime.sendMessage({ type: "classify-target" });
+  if (target?.tabId == null) {
+    console.error("[classify] no tab was recorded when this form was opened");
+    return;
+  }
+
+  const response = await tabs.sendMessage(target.tabId, {
+    type: "classify",
+    client: form.querySelector("#client").value,
+    store: form.querySelector("#store").value,
+    pst: form.querySelector("#pst").value,
+    gst: form.querySelector("#gst").value,
+    attachment: form.querySelector("#attachment").files[0] || null,
+  });
+  console.log("[classify] content script replied", response);
+}
+
 function takeDroppedFile(input, dataTransfer) {
   const file = dataTransfer?.files?.[0];
   if (!file) return;
@@ -200,6 +222,9 @@ async function setup(form) {
     event.preventDefault();
     refreshWarnings(form);
     queueSave(form);
+    sendToSummoningTab(form).catch((error) => {
+      console.error("[classify] could not send the message", error);
+    });
   });
 
   document.documentElement.dataset.classifyReady = "true";

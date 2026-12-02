@@ -210,6 +210,8 @@ async function processPage() {
 if (typeof browser !== "undefined" && browser.runtime?.onMessage) {
   browser.runtime.onMessage.addListener((message) => {
     if (!message || message.type !== "classify") return;
+
+    console.log(`[classify] received message! message: ${message}`, { "message": message })
     return processPage();
   });
 }
