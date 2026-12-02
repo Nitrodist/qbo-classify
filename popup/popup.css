@@ -42,7 +42,7 @@ h1 {
   margin-bottom: 12px;
 }
 
-.field span {
+.field > span {
   display: block;
   margin-bottom: 4px;
   color: var(--muted);
@@ -70,7 +70,7 @@ select {
   background-position: right 10px center;
 }
 
-input.is-blank,
+input:not([type="file"]).is-blank,
 select.is-blank {
   border-color: var(--warning);
   background-color: var(--warning-wash);
@@ -83,17 +83,81 @@ select.is-blank {
   background-position: right 10px center;
 }
 
-input:focus,
+input:not([type="file"]):focus,
 select:focus {
   outline: none;
   border-color: var(--green);
   box-shadow: 0 0 0 3px rgba(20, 114, 74, 0.2);
 }
 
-input.is-blank:focus,
+input:not([type="file"]).is-blank:focus,
 select.is-blank:focus {
   border-color: var(--warning);
   box-shadow: 0 0 0 3px rgba(234, 179, 8, 0.4);
+}
+
+.dropzone {
+  position: relative;
+  padding: 10px;
+  border: 1px dashed var(--line);
+  border-radius: 8px;
+  background: white;
+}
+
+.dropzone input[type="file"] {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  cursor: pointer;
+}
+
+.dropzone input[type="file"]::file-selector-button {
+  margin-right: 10px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--green);
+  color: white;
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.dropzone input[type="file"]::file-selector-button:hover {
+  background: var(--green-dark);
+}
+
+.drop-hint {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  text-align: center;
+}
+
+.dropzone.is-blank {
+  border-color: var(--warning);
+  background: var(--warning-wash);
+  box-shadow: 0 0 0 3px rgba(234, 179, 8, 0.28);
+}
+
+.dropzone:focus-within {
+  border-color: var(--green);
+  box-shadow: 0 0 0 3px rgba(20, 114, 74, 0.2);
+}
+
+.dropzone.is-blank:focus-within {
+  border-color: var(--warning);
+  box-shadow: 0 0 0 3px rgba(234, 179, 8, 0.4);
+}
+
+.dropzone.is-dragover {
+  border-style: solid;
+  border-color: var(--green);
+  background: #eef7f2;
+  box-shadow: 0 0 0 3px rgba(20, 114, 74, 0.2);
 }
 
 button {

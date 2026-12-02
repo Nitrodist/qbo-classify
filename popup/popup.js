@@ -13,6 +13,10 @@ function isBlank(value) {
 }
 
 function markBlank(field) {
+  if (field.type === "file") {
+    field.closest(".dropzone")?.classList.toggle("is-blank", field.files.length === 0);
+    return;
+  }
   field.classList.toggle("is-blank", isBlank(field.value));
 }
 
@@ -39,10 +43,42 @@ function fillStores(storeSelect, clientName) {
   markBlank(storeSelect);
 }
 
+function takeDroppedFile(input, dataTransfer) {
+  const file = dataTransfer?.files?.[0];
+  if (!file) return;
+  const transfer = new DataTransfer();
+  transfer.items.add(file);
+  input.files = transfer.files;
+  input.dispatchEvent(new Event("change", { bubbles: true }));
+}
+
+function setupAttachment(input) {
+  const dropzone = input.closest(".dropzone");
+
+  document.addEventListener("dragover", (event) => event.preventDefault());
+  document.addEventListener("drop", (event) => {
+    event.preventDefault();
+    dropzone.classList.remove("is-dragover");
+    if (!dropzone.contains(event.target)) return;
+    takeDroppedFile(input, event.dataTransfer);
+  });
+
+  dropzone.addEventListener("dragenter", (event) => {
+    event.preventDefault();
+    dropzone.classList.add("is-dragover");
+  });
+  dropzone.addEventListener("dragleave", (event) => {
+    if (event.relatedTarget && dropzone.contains(event.relatedTarget)) return;
+    dropzone.classList.remove("is-dragover");
+  });
+}
+
 function setup(form) {
   const client = form.querySelector("#client");
   const store = form.querySelector("#store");
+  const attachment = form.querySelector("#attachment");
   fillClients(client);
+  setupAttachment(attachment);
   refreshWarnings(form);
 
   client.addEventListener("change", () => {
@@ -51,6 +87,11 @@ function setup(form) {
   });
 
   form.addEventListener("input", (event) => {
+    if (event.target instanceof HTMLInputElement || event.target instanceof HTMLSelectElement) {
+      markBlank(event.target);
+    }
+  });
+  form.addEventListener("change", (event) => {
     if (event.target instanceof HTMLInputElement || event.target instanceof HTMLSelectElement) {
       markBlank(event.target);
     }
