@@ -1,21 +1,47 @@
 console.log("[classify] background.js running");
 
-// The toolbar button lives in the background page. That page has its own
-// document, so the click is forwarded to the content script in the QBO tab.
-browser.action.onClicked.addListener(async (tab) => {
-  console.log("[classify] toolbar button clicked", tab.id, tab.url);
-  if (tab.id == null) {
-    console.error("[classify] no active tab");
+const POPUP_URL = browser.runtime.getURL("popup/popup.html");
+const POPUP_WIDTH = 360;
+const POPUP_HEIGHT = 640;
+
+let popupWindowId = null;
+
+browser.windows.onRemoved.addListener((windowId) => {
+  if (windowId === popupWindowId) popupWindowId = null;
+});
+
+// A toolbar popup closes as soon as it loses focus, including when the file
+// dialog opens. A separate window stays open, so the chosen file can stick.
+async function openClassifyWindow() {
+  if (popupWindowId != null) {
+    try {
+      await browser.windows.update(popupWindowId, { focused: true, state: "normal" });
+      return;
+    } catch {
+      popupWindowId = null;
+    }
+  }
+
+  const existing = await browser.windows.getAll({ populate: true, windowTypes: ["popup"] });
+  const found = existing.find((win) => win.tabs?.some((tab) => tab.url === POPUP_URL));
+  if (found) {
+    popupWindowId = found.id;
+    await browser.windows.update(found.id, { focused: true, state: "normal" });
     return;
   }
 
-  try {
-    const response = await browser.tabs.sendMessage(tab.id, { type: "classify" });
-    console.log("[classify] content script replied", response);
-  } catch (error) {
-    console.error(
-      "[classify] Could not reach the QBO page. Reload the bill after reloading the extension.",
-      error,
-    );
-  }
+  const created = await browser.windows.create({
+    url: POPUP_URL,
+    type: "popup",
+    width: POPUP_WIDTH,
+    height: POPUP_HEIGHT,
+    focused: true,
+  });
+  popupWindowId = created.id;
+}
+
+browser.action.onClicked.addListener(() => {
+  openClassifyWindow().catch((error) => {
+    console.error("[classify] could not open the form", error);
+  });
 });

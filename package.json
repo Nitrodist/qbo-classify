@@ -5,7 +5,7 @@
   "type": "module",
   "description": "Firefox extension that sets the class on QuickBooks Online bill line items.",
   "scripts": {
-    "test": "node --test test/classify.test.js"
+    "test": "node --test test/popup-form.test.js test/classify.test.js"
   },
   "devDependencies": {
     "jsdom": "^26.1.0"
