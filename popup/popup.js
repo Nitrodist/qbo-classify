@@ -1,0 +1,67 @@
+const CLIENTS = [
+  { name: "RC Foods", stores: ["1187", "7094", "26056", "26060", "40700"] },
+  { name: "Team Ouzzy", stores: ["14203", "15611", "26020", "29033"] },
+  { name: "Chason", stores: ["10822", "3983"] },
+  { name: "Tass", stores: ["1597", "40345", "40485"] },
+  { name: "Guest First", stores: ["29036"] },
+  { name: "Einarson", stores: ["40806", "7504"] },
+  { name: "Seva", stores: ["14917", "15624", "29015", "41156"] },
+];
+
+function isBlank(value) {
+  return value == null || String(value).trim() === "";
+}
+
+function markBlank(field) {
+  field.classList.toggle("is-blank", isBlank(field.value));
+}
+
+function refreshWarnings(form) {
+  for (const field of form.querySelectorAll("input, select")) {
+    markBlank(field);
+  }
+}
+
+function fillClients(select) {
+  for (const client of CLIENTS) {
+    select.append(new Option(client.name, client.name));
+  }
+}
+
+function fillStores(storeSelect, clientName) {
+  const client = CLIENTS.find((item) => item.name === clientName);
+  const stores = client ? client.stores : [];
+  storeSelect.replaceChildren(new Option("Choose a store", ""));
+  for (const store of stores) {
+    storeSelect.append(new Option(store, store));
+  }
+  storeSelect.value = "";
+  markBlank(storeSelect);
+}
+
+function setup(form) {
+  const client = form.querySelector("#client");
+  const store = form.querySelector("#store");
+  fillClients(client);
+  refreshWarnings(form);
+
+  client.addEventListener("change", () => {
+    fillStores(store, client.value);
+    markBlank(client);
+  });
+
+  form.addEventListener("input", (event) => {
+    if (event.target instanceof HTMLInputElement || event.target instanceof HTMLSelectElement) {
+      markBlank(event.target);
+    }
+  });
+
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    refreshWarnings(form);
+  });
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  setup(document.querySelector("#classify-form"));
+});

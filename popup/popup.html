@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Classify</title>
+    <link rel="stylesheet" href="popup.css">
+  </head>
+  <body>
+    <form id="classify-form" autocomplete="off" novalidate>
+      <h1>Classify</h1>
+
+      <label class="field">
+        <span>Client</span>
+        <select id="client" name="client">
+          <option value="">Choose a client</option>
+        </select>
+      </label>
+
+      <label class="field">
+        <span>Desired Store</span>
+        <select id="store" name="store">
+          <option value="">Choose a store</option>
+        </select>
+      </label>
+
+      <label class="field">
+        <span>Desired Attachment</span>
+        <input id="attachment" name="attachment" type="text">
+      </label>
+
+      <label class="field">
+        <span>Desired PST</span>
+        <input id="pst" name="pst" type="text">
+      </label>
+
+      <label class="field">
+        <span>Desired GST / HST</span>
+        <input id="gst" name="gst" type="text">
+      </label>
+
+      <button type="submit">Submit</button>
+    </form>
+    <script src="popup.js"></script>
+  </body>
+</html>
